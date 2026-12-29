@@ -16,6 +16,8 @@ html, body {
   background: var(--ink);
   color: var(--paper);
   font: 16px/1.5 "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 #scene {
@@ -80,9 +82,13 @@ h1, h2 {
   border-radius: 4px;
   font-weight: 700;
   text-align: center;
+  transition: border-color 120ms, background-color 120ms, color 120ms, transform 120ms;
 }
-#arenas label:hover span { border-color: var(--muted); }
-#arenas input:checked + span { border-color: var(--hazard); color: var(--hazard); }
+@media (hover: hover) {
+  #arenas label:hover span { border-color: var(--muted); }
+}
+#arenas label:active span { transform: scale(0.97); }
+#arenas input:checked + span { border-color: var(--hazard); background: rgba(242, 181, 29, 0.12); color: var(--hazard); }
 #arenas input:focus-visible + span { outline: 3px solid var(--paper); outline-offset: 2px; }
 
 #robot-setting {
@@ -92,8 +98,41 @@ h1, h2 {
   margin-bottom: 16px;
 }
 #robot-setting label { color: var(--muted); }
-#robot-count-value { font: 400 26px/1 Impact, "Arial Narrow", sans-serif; }
-#robot-count { grid-column: 1 / -1; width: 100%; height: 24px; margin: 2px 0 0; accent-color: var(--hazard); cursor: pointer; }
+#robot-count-value { font: 400 26px/1 Impact, "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; }
+
+/* Ползунок рисуем сами: иначе в каждом браузере он своего цвета. */
+#robot-count {
+  --thumb: 24px;
+  --fill: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--part, 0.44));
+  -webkit-appearance: none;
+  appearance: none;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 32px;
+  margin: 2px 0 0;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--hazard) var(--fill), #3a4047 var(--fill)) center / 100% 6px no-repeat;
+  cursor: pointer;
+}
+#robot-count::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 4px;
+  background: var(--paper);
+  transition: transform 120ms;
+}
+#robot-count::-moz-range-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 4px;
+  background: var(--paper);
+  transition: transform 120ms;
+}
+#robot-count:active::-webkit-slider-thumb { transform: scale(1.15); }
+#robot-count:active::-moz-range-thumb { transform: scale(1.15); }
 #robot-count:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
 
 .controls { margin: 0 0 32px; }
@@ -111,6 +150,7 @@ kbd {
   min-width: 28px;
   padding: 2px 8px;
   border: 1px solid rgba(233, 228, 214, 0.4);
+  border-bottom-width: 3px; /* клавиша с высотой */
   border-radius: 4px;
   font: 600 14px/1.5 "Helvetica Neue", Arial, sans-serif;
   text-align: center;
@@ -125,9 +165,12 @@ button {
   color: #15120a;
   font: 700 20px/1 "Helvetica Neue", Arial, sans-serif;
   cursor: pointer;
+  transition: background-color 120ms, border-color 120ms, transform 120ms;
 }
-button:hover { background: #ffca45; }
-button:active { background: #d99f10; }
+@media (hover: hover) {
+  button:hover { background: #ffca45; }
+}
+button:active { background: #d99f10; transform: scale(0.97); }
 button:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
 button.secondary {
   margin-top: 10px;
@@ -135,8 +178,8 @@ button.secondary {
   background: transparent;
   color: var(--paper);
 }
-button.secondary:hover { border-color: var(--muted); background: transparent; }
-button:disabled { background: #3a4047; color: #c3c8ca; cursor: default; }
+button.secondary:hover, button.secondary:active { border-color: var(--muted); background: transparent; }
+button:disabled { background: #3a4047; color: #c3c8ca; cursor: default; transform: none; }
 
 h2 { margin-bottom: 28px; }
 
@@ -187,7 +230,7 @@ h2 { margin-bottom: 28px; }
   white-space: nowrap;
   text-shadow: 0 0 4px #000, 0 1px 2px #000;
 }
-#weapons li { display: flex; align-items: center; gap: 6px; opacity: 0.7; }
+#weapons li { display: flex; align-items: center; gap: 6px; opacity: 0.7; transition: opacity 120ms, color 120ms; }
 #weapons li.current { opacity: 1; font-weight: 700; color: var(--hazard); }
 #weapons kbd { background: rgba(11, 16, 22, 0.6); }
 #weapons .current kbd { border-color: var(--hazard); }
@@ -259,6 +302,12 @@ h2 { margin-bottom: 28px; }
   background: rgba(11, 16, 22, 0.78);
 }
 #pause-screen > *, #over-screen > * { flex-shrink: 0; }
+
+/* Экран проявляется, а содержимое чуть поднимается: видно, что игра остановилась. */
+#pause-screen, #over-screen { animation: appear 160ms ease-out; }
+#pause-screen > *, #over-screen > * { animation: rise 220ms ease-out; }
+@keyframes appear { from { opacity: 0; } }
+@keyframes rise { from { transform: translateY(12px); } }
 #pause-screen button, #over-screen button { width: 280px; }
 
 #over-screen { background: rgba(11, 16, 22, 0.88); }
@@ -274,10 +323,11 @@ h2 { margin-bottom: 28px; }
 #over-screen dd {
   margin: 0;
   font: 400 32px/1 Impact, "Arial Narrow", sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 #new-record { margin: -12px 0 16px; color: var(--hazard); font-size: 20px; font-weight: 700; }
 
-@media (max-height: 720px) {
+@media (max-height: 1010px) {
   #start-screen { padding-block: 20px; }
   h1 { font-size: 52px; }
   .lead { margin: 10px 0 16px; font-size: 16px; }
@@ -286,6 +336,10 @@ h2 { margin-bottom: 28px; }
   #robot-setting { margin-bottom: 6px; }
   .controls { margin-bottom: 14px; }
   .controls div { padding: 3px 0; }
+}
+@media (max-height: 720px) {
+  .controls div { padding: 2px 0; }
+  kbd { padding: 0 8px; }
 }
 
 /* Совсем низкое окно: итог целиком помещается вместе с кнопкой. */
@@ -324,12 +378,40 @@ h2 { margin-bottom: 28px; }
 .touch .touch-only { display: block; }
 .touch .mouse-only { display: none; }
 .touch { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
-.touch .controls dd { text-align: right; color: var(--muted); }
+.touch .controls div { gap: 12px; }
+.touch .controls dt { white-space: nowrap; }
+.touch .controls dd { text-align: right; text-wrap: balance; color: var(--muted); }
 /* Кнопка всегда на виду, даже если меню не помещается по высоте. */
-.touch #play-button { position: sticky; bottom: 0; flex-shrink: 0; box-shadow: 0 30px 0 12px #0b1016; }
-.touch #load-error { position: relative; }
-@media (max-height: 500px) {
-  .touch #start-screen { padding-top: 20px; padding-bottom: 20px; }
+#play-button { position: sticky; bottom: 0; }
+/* Меню прокручивается: строки не должны просвечивать под кнопкой. */
+@media (max-height: 700px) {
+  #play-button { box-shadow: 0 30px 0 12px #0b1016; }
+}
+#load-error, #start-screen .lock-error { position: relative; }
+.touch #arenas span { display: grid; place-items: center; min-height: 48px; height: 100%; }
+.touch #robot-count { height: 44px; }
+
+/* Телефон боком: выбор слева, подсказки и кнопка справа, прокручивать не нужно. */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+  .touch #start-screen {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto auto;
+    align-content: safe center;
+    column-gap: 40px;
+    width: min(860px, 100%);
+    padding: 16px 32px;
+  }
+  .touch #start-screen::before, .touch #start-screen::after { content: none; }
+  .touch h1 { font-size: 44px; }
+  .touch .lead { margin: 8px 0 14px; }
+  .touch #arenas, .touch #robot-setting { margin-bottom: 8px; }
+  .touch #robot-setting { align-self: end; margin-bottom: 0; }
+  .touch #start-screen > h1, .touch .lead, .touch #arenas, .touch #robot-setting { grid-column: 1; min-width: 0; }
+  .touch .controls { grid-column: 2; grid-row: 1 / 4; align-self: center; margin: 0; }
+  .touch .controls div { gap: 12px; padding: 9px 0; font-size: 15px; line-height: 1.3; }
+  .touch #play-button { position: static; grid-column: 2; grid-row: 4; align-self: end; box-shadow: none; }
+  .touch #load-error, .touch #start-screen .lock-error { grid-column: 1 / -1; margin-top: 8px; }
 }
 
 #hud, #touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
@@ -377,8 +459,9 @@ h2 { margin-bottom: 28px; }
   background: rgba(11, 16, 22, 0.5);
   color: var(--paper);
   touch-action: none;
+  transition: background-color 80ms, border-color 80ms, transform 80ms;
 }
-#touch button.pressed { background: rgba(242, 181, 29, 0.55); border-color: var(--hazard); }
+#touch button.pressed { background: rgba(242, 181, 29, 0.55); border-color: var(--hazard); transform: scale(0.93); }
 #touch svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 #touch #touch-fire { right: 28px; bottom: 56px; width: 88px; height: 88px; border-color: var(--hazard); }
 #touch #touch-fire svg { width: 44px; height: 44px; }
@@ -409,4 +492,8 @@ h2 { margin-bottom: 28px; }
   .touch #touch-reload { bottom: 168px; }
   .touch #touch-scope { bottom: 212px; }
   .touch #rotate-hint { display: block; position: absolute; top: 104px; left: 0; right: 0; margin: 0; text-align: center; font-size: 15px; text-shadow: 0 0 4px #000, 0 1px 2px #000; pointer-events: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

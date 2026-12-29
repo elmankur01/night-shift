@@ -37,7 +37,11 @@ export function createScreen({ onPlay, onResume, onRestart, onMenu, onArena }) {
   for (const input of arenaInputs) input.addEventListener('change', () => onArena(input.value));
 
   const robotInput = byId('robot-count');
-  const showRobotCount = () => { byId('robot-count-value').textContent = robotInput.value; };
+  function showRobotCount() {
+    const { value, min, max } = robotInput;
+    byId('robot-count-value').textContent = value;
+    robotInput.style.setProperty('--part', (value - min) / (max - min)); // закрашенная часть дорожки
+  }
   robotInput.addEventListener('input', showRobotCount);
   showRobotCount();
 

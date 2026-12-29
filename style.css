@@ -1,0 +1,412 @@
+:root {
+  --ink: #0b1016;
+  --paper: #e9e4d6;
+  --muted: #a9b0b3;
+  --hazard: #f2b51d;
+  --line: rgba(233, 228, 214, 0.2);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  font: 16px/1.5 "Helvetica Neue", Arial, sans-serif;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Стартовый экран занимает левую часть, справа видна арена. */
+#start-screen {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(480px, 100%);
+  padding: 40px 48px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: rgba(11, 16, 22, 0.93);
+}
+#start-screen::before { content: ""; margin-top: auto; }
+#start-screen::after { content: ""; margin-bottom: auto; }
+
+/* Полоса складской разметки по краю панели. */
+#start-screen {
+  border-right: 10px solid;
+  border-image: repeating-linear-gradient(-45deg, var(--hazard) 0 14px, #15191d 14px 28px) 10;
+}
+
+h1, h2 {
+  margin: 0;
+  font-family: Impact, "Arial Narrow", sans-serif;
+  font-size: 68px;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.lead {
+  margin: 16px 0 28px;
+  max-width: 34ch;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+#arenas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+}
+#arenas legend { margin-bottom: 6px; padding: 0; color: var(--muted); }
+#arenas label { position: relative; cursor: pointer; }
+#arenas input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+#arenas span {
+  display: block;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  font-weight: 700;
+  text-align: center;
+}
+#arenas label:hover span { border-color: var(--muted); }
+#arenas input:checked + span { border-color: var(--hazard); color: var(--hazard); }
+#arenas input:focus-visible + span { outline: 3px solid var(--paper); outline-offset: 2px; }
+
+#robot-setting {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  margin-bottom: 16px;
+}
+#robot-setting label { color: var(--muted); }
+#robot-count-value { font: 400 26px/1 Impact, "Arial Narrow", sans-serif; }
+#robot-count { grid-column: 1 / -1; width: 100%; height: 24px; margin: 2px 0 0; accent-color: var(--hazard); cursor: pointer; }
+#robot-count:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
+
+.controls { margin: 0 0 32px; }
+.controls div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.controls dt { display: flex; gap: 4px; }
+.controls dd { margin: 0; }
+
+kbd {
+  min-width: 28px;
+  padding: 2px 8px;
+  border: 1px solid rgba(233, 228, 214, 0.4);
+  border-radius: 4px;
+  font: 600 14px/1.5 "Helvetica Neue", Arial, sans-serif;
+  text-align: center;
+}
+
+button {
+  flex-shrink: 0;
+  min-height: 56px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--hazard);
+  color: #15120a;
+  font: 700 20px/1 "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+button:hover { background: #ffca45; }
+button:active { background: #d99f10; }
+button:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+button.secondary {
+  margin-top: 10px;
+  border: 2px solid var(--line);
+  background: transparent;
+  color: var(--paper);
+}
+button.secondary:hover { border-color: var(--muted); background: transparent; }
+button:disabled { background: #3a4047; color: #c3c8ca; cursor: default; }
+
+h2 { margin-bottom: 28px; }
+
+#load-error, .lock-error { margin: 16px 0 0; color: #ff9d7a; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; }
+
+/* Прицел: четыре штриха с просветом, середина экрана остаётся открытой. */
+#crosshair {
+  --mark: var(--paper);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  background:
+    linear-gradient(var(--mark), var(--mark)) center top / 2px 8px,
+    linear-gradient(var(--mark), var(--mark)) center bottom / 2px 8px,
+    linear-gradient(var(--mark), var(--mark)) left center / 8px 2px,
+    linear-gradient(var(--mark), var(--mark)) right center / 8px 2px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);
+}
+
+/* Прицел винтовки: круг с тонким перекрестием, вокруг темно. */
+#scope {
+  --hair: linear-gradient(#101010, #101010);
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at center, #ff3a1e 2px, transparent 3px),
+    var(--hair) center / 2px 86vmin no-repeat,
+    var(--hair) center / 86vmin 2px no-repeat,
+    radial-gradient(circle at center, transparent 42.5vmin, #050607 43vmin);
+}
+
+#weapons {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  white-space: nowrap;
+  text-shadow: 0 0 4px #000, 0 1px 2px #000;
+}
+#weapons li { display: flex; align-items: center; gap: 6px; opacity: 0.7; }
+#weapons li.current { opacity: 1; font-weight: 700; color: var(--hazard); }
+#weapons kbd { background: rgba(11, 16, 22, 0.6); }
+#weapons .current kbd { border-color: var(--hazard); }
+
+/* Красный край с той стороны, откуда прилетело: сверху — спереди, снизу — сзади. */
+.damage { --red: rgba(226, 32, 20, 0.85); position: absolute; opacity: 0; }
+#damage-front, #damage-back { left: 0; right: 0; height: 26%; }
+#damage-left, #damage-right { top: 0; bottom: 0; width: 20%; }
+#damage-front { top: 0; background: linear-gradient(to bottom, var(--red), transparent); }
+#damage-back { bottom: 0; background: linear-gradient(to top, var(--red), transparent); }
+#damage-left { left: 0; background: linear-gradient(to right, var(--red), transparent); }
+#damage-right { right: 0; background: linear-gradient(to left, var(--red), transparent); }
+
+#health-box, #status, #wave-note {
+  position: absolute;
+  text-shadow: 0 0 4px #000, 0 1px 2px #000;
+}
+#health-box { left: 32px; bottom: 24px; }
+#health-box p, #status p { margin: 0; }
+#status { left: 32px; top: 24px; display: flex; gap: 28px; font-size: 18px; align-items: baseline; }
+#status span {
+  margin-left: 4px;
+  font: 400 32px/1 Impact, "Arial Narrow", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+/* Тень всего числа, а не цифр: барабан обрезает её, и в Safari за цифрой виден тёмный квадрат. */
+#status #score { display: inline-flex; vertical-align: text-bottom; text-shadow: none; filter: drop-shadow(0 0 2px #000) drop-shadow(0 1px 1px #000); }
+#status #score span { margin: 0; font-size: inherit; }
+#score > span { display: block; height: 1em; overflow: hidden; }
+#score > span > span { display: block; line-height: 1; white-space: pre; }
+#status #score-gain { color: var(--hazard); font-size: 22px; opacity: 0; display: inline-block; }
+#wave-note {
+  left: 0;
+  right: 0;
+  top: 18%;
+  margin: 0;
+  text-align: center;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--hazard);
+}
+
+#ammo {
+  position: absolute;
+  right: 32px;
+  bottom: 24px;
+  text-align: right;
+  text-shadow: 0 0 4px #000, 0 1px 2px #000;
+}
+#ammo p { margin: 0; }
+#ammo-count, #health {
+  font: 400 60px/1 Impact, "Arial Narrow", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.ammo-total { font-size: 22px; }
+#ammo-note { font-size: 18px; font-weight: 600; color: var(--hazard); }
+.empty #ammo-count, #health.low { color: #ff8a66; }
+
+#pause-screen, #over-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center; /* если не помещается, верх не обрезается */
+  overflow-y: auto;
+  padding: 16px;
+  text-align: center;
+  background: rgba(11, 16, 22, 0.78);
+}
+#pause-screen > *, #over-screen > * { flex-shrink: 0; }
+#pause-screen button, #over-screen button { width: 280px; }
+
+#over-screen { background: rgba(11, 16, 22, 0.88); }
+#over-screen dl { width: 280px; margin: 0 0 28px; }
+#over-screen dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 18px;
+}
+#over-screen dd {
+  margin: 0;
+  font: 400 32px/1 Impact, "Arial Narrow", sans-serif;
+}
+#new-record { margin: -12px 0 16px; color: var(--hazard); font-size: 20px; font-weight: 700; }
+
+@media (max-height: 720px) {
+  #start-screen { padding-block: 20px; }
+  h1 { font-size: 52px; }
+  .lead { margin: 10px 0 16px; font-size: 16px; }
+  #arenas { margin-bottom: 10px; }
+  #arenas span { padding: 6px 12px; }
+  #robot-setting { margin-bottom: 6px; }
+  .controls { margin-bottom: 14px; }
+  .controls div { padding: 3px 0; }
+}
+
+/* Совсем низкое окно: итог целиком помещается вместе с кнопкой. */
+@media (max-height: 420px) {
+  h2 { margin-bottom: 10px; font-size: 32px; }
+  #new-record { margin: -4px 0 4px; font-size: 16px; }
+  #over-screen dl { margin-bottom: 12px; }
+  #over-screen dl div { padding: 3px 0; font-size: 16px; }
+  #over-screen dd { font-size: 24px; }
+  #pause-screen button, #over-screen button { min-height: 40px; }
+  button.secondary { margin-top: 6px; }
+}
+
+/* В узком окне от списка оружия остаются цифры и название того, что в руках. */
+@media (max-width: 860px) {
+  #weapons { gap: 8px; bottom: 100px; }
+  #weapons li:not(.current) { font-size: 0; gap: 0; }
+}
+
+/* Очень маленькое окно: показатели мельче и ближе к краям. */
+@media (max-height: 300px), (max-width: 400px) {
+  #status { left: 12px; top: 8px; gap: 16px; font-size: 14px; }
+  #status span { font-size: 20px; }
+  #weapons { bottom: 64px; font-size: 14px; }
+  #wave-note { top: 40px; font-size: 18px; }
+  #health-box { left: 12px; bottom: 8px; font-size: 14px; }
+  #ammo { right: 12px; bottom: 8px; }
+  #ammo-count, #health { font-size: 36px; }
+  .ammo-total { font-size: 16px; }
+  #ammo-note { font-size: 14px; }
+}
+
+/* ---------- Телефон и планшет ---------- */
+
+.touch-only { display: none; }
+.touch .touch-only { display: block; }
+.touch .mouse-only { display: none; }
+.touch { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+.touch .controls dd { text-align: right; color: var(--muted); }
+/* Кнопка всегда на виду, даже если меню не помещается по высоте. */
+.touch #play-button { position: sticky; bottom: 0; flex-shrink: 0; box-shadow: 0 30px 0 12px #0b1016; }
+.touch #load-error { position: relative; }
+@media (max-height: 500px) {
+  .touch #start-screen { padding-top: 20px; padding-bottom: 20px; }
+}
+
+#hud, #touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+#touch { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
+#touch-move, #touch-look { position: absolute; top: 0; bottom: 0; touch-action: none; }
+#touch-move { left: 0; width: 42%; }
+#touch-look { right: 0; width: 58%; }
+
+#touch-stick {
+  position: absolute;
+  left: 92px;
+  top: calc(100% - 100px);
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border: 2px solid rgba(233, 228, 214, 0.45);
+  border-radius: 50%;
+  background: rgba(11, 16, 22, 0.28);
+  opacity: 0.7;
+  pointer-events: none;
+}
+#touch-stick.active { opacity: 1; }
+#touch-stick.running { border-color: var(--hazard); }
+#touch-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-radius: 50%;
+  background: rgba(233, 228, 214, 0.75);
+}
+
+#touch button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid rgba(233, 228, 214, 0.5);
+  border-radius: 50%;
+  background: rgba(11, 16, 22, 0.5);
+  color: var(--paper);
+  touch-action: none;
+}
+#touch button.pressed { background: rgba(242, 181, 29, 0.55); border-color: var(--hazard); }
+#touch svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+#touch #touch-fire { right: 28px; bottom: 56px; width: 88px; height: 88px; border-color: var(--hazard); }
+#touch #touch-fire svg { width: 44px; height: 44px; }
+#touch #touch-jump { right: 132px; bottom: 48px; }
+#touch #touch-reload { right: 122px; bottom: 122px; }
+#touch #touch-scope { right: 42px; bottom: 160px; }
+#touch #touch-pause { right: 16px; top: 14px; width: 48px; height: 48px; }
+#rotate-hint { display: none; }
+
+/* Низ экрана занят пальцами, поэтому показатели переезжают наверх. */
+.touch #status { left: 20px; top: 14px; }
+.touch #health-box { left: 20px; top: 52px; bottom: auto; display: flex; align-items: baseline; gap: 8px; }
+.touch #ammo { right: 80px; top: 14px; bottom: auto; }
+.touch #health, .touch #ammo-count { font-size: 34px; }
+.touch #weapons { bottom: 6px; gap: 4px; }
+.touch #weapons li, .touch #weapons li:not(.current) {
+  padding: 10px;
+  font-size: 15px;
+  pointer-events: auto;
+  touch-action: none;
+}
+.touch #weapons kbd { display: none; }
+
+@media (orientation: portrait) {
+  .touch #touch-stick { top: calc(100% - 170px); }
+  .touch #touch-fire { bottom: 110px; }
+  .touch #touch-jump { bottom: 90px; }
+  .touch #touch-reload { bottom: 168px; }
+  .touch #touch-scope { bottom: 212px; }
+  .touch #rotate-hint { display: block; position: absolute; top: 104px; left: 0; right: 0; margin: 0; text-align: center; font-size: 15px; text-shadow: 0 0 4px #000, 0 1px 2px #000; pointer-events: none; }
+}

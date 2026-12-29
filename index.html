@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ночная смена</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"
+      }
+    }
+  </script>
+  <!-- Three.js состоит из двух файлов: просим оба сразу, иначе второй ждёт первого. -->
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.js">
+</head>
+<body>
+  <canvas id="scene" aria-label="Арена игры"></canvas>
+
+  <main id="start-screen">
+    <h1>Ночная смена</h1>
+    <p class="lead">Роботы вышли из-под контроля. Останови их до утра.</p>
+
+    <fieldset id="arenas">
+      <legend>Арена</legend>
+      <label><input type="radio" name="arena" value="warehouse" checked><span>Ночной склад</span></label>
+      <label><input type="radio" name="arena" value="favela"><span>Фавела</span></label>
+    </fieldset>
+
+    <div id="robot-setting">
+      <label for="robot-count">Роботов в волне</label>
+      <output id="robot-count-value" for="robot-count">5</output>
+      <input id="robot-count" type="range" min="1" max="10" step="1" value="5">
+    </div>
+
+    <dl class="controls mouse-only">
+      <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Ходьба</dd></div>
+      <div><dt><kbd>Мышь</kbd></dt><dd>Обзор</dd></div>
+      <div><dt><kbd>Левая кнопка</kbd></dt><dd>Выстрел</dd></div>
+      <div><dt><kbd>Правая кнопка</kbd></dt><dd>Прицел винтовки</dd></div>
+      <div><dt><kbd>1</kbd>–<kbd>4</kbd> <kbd>Колесо</kbd></dt><dd>Смена оружия</dd></div>
+      <div><dt><kbd>R</kbd></dt><dd>Перезарядка</dd></div>
+      <div><dt><kbd>Shift</kbd></dt><dd>Бег</dd></div>
+      <div><dt><kbd>Пробел</kbd></dt><dd>Прыжок</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Пауза</dd></div>
+    </dl>
+
+    <dl class="controls touch-only">
+      <div><dt>Палец слева</dt><dd>Ходьба, дальше от центра — бег</dd></div>
+      <div><dt>Палец справа</dt><dd>Обзор</dd></div>
+      <div><dt>Кнопки справа</dt><dd>Огонь, прыжок, перезарядка</dd></div>
+      <div><dt>Названия внизу</dt><dd>Смена оружия</dd></div>
+    </dl>
+
+    <button id="play-button" type="button" disabled>Загрузка…</button>
+    <p id="load-error" role="alert" hidden></p>
+    <p class="lock-error" role="alert" hidden>Браузер не дал захватить мышь. Щёлкните по кнопке ещё раз.</p>
+  </main>
+
+  <div id="hud" hidden>
+    <div id="scope" hidden></div>
+    <div id="damage-front" class="damage"></div>
+    <div id="damage-right" class="damage"></div>
+    <div id="damage-back" class="damage"></div>
+    <div id="damage-left" class="damage"></div>
+    <div id="crosshair"></div>
+    <div id="status">
+      <p>Волна <span id="wave"></span></p>
+      <p>Счёт <span id="score"></span> <span id="score-gain"></span></p>
+    </div>
+    <p id="wave-note"></p>
+    <div id="health-box">
+      <p>Здоровье</p>
+      <p id="health"></p>
+    </div>
+    <div id="touch" hidden>
+      <div id="touch-move"></div>
+      <div id="touch-look"></div>
+      <div id="touch-stick"><div id="touch-knob"></div></div>
+      <button id="touch-fire" type="button" aria-label="Огонь"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
+      <button id="touch-jump" type="button" aria-label="Прыжок"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button>
+      <button id="touch-reload" type="button" aria-label="Перезарядка"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L20 9.4M20 4v5.4h-5.4"/></svg></button>
+      <button id="touch-scope" type="button" aria-label="Прицел" hidden><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button>
+      <button id="touch-pause" type="button" aria-label="Пауза"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <p id="rotate-hint">Поверните телефон боком: обзор станет шире</p>
+    </div>
+    <ol id="weapons"></ol>
+    <div id="ammo">
+      <p id="ammo-note"></p>
+      <p><span id="ammo-count"></span><span class="ammo-total"> / <span id="ammo-size"></span></span></p>
+    </div>
+  </div>
+
+  <section id="pause-screen" aria-label="Пауза" hidden>
+    <h2>Пауза</h2>
+    <button id="resume-button" type="button">Продолжить</button>
+    <p class="lock-error" role="alert" hidden>Браузер не дал захватить мышь. Щёлкните по кнопке ещё раз.</p>
+  </section>
+
+  <section id="over-screen" aria-label="Игра окончена" hidden>
+    <h2>Смена окончена</h2>
+    <p id="new-record" hidden>Новый рекорд!</p>
+    <dl>
+      <div><dt>Счёт</dt><dd id="final-score"></dd></div>
+      <div><dt>Волна</dt><dd id="final-wave"></dd></div>
+      <div><dt>Рекорд</dt><dd id="final-record"></dd></div>
+    </dl>
+    <button id="restart-button" type="button">Ещё раз</button>
+    <button id="menu-button" class="secondary" type="button">В меню</button>
+    <p class="lock-error" role="alert" hidden>Браузер не дал захватить мышь. Щёлкните по кнопке ещё раз.</p>
+  </section>
+
+  <script>
+    // Обычный скрипт: сработает, даже если модули или CDN не загрузились.
+    function showLoadError(text) {
+      const box = document.getElementById('load-error');
+      box.textContent = text;
+      box.hidden = false;
+      document.getElementById('play-button').textContent = 'Не загрузилось';
+    }
+    if (location.protocol === 'file:') {
+      showLoadError('Игру нужно открывать через локальный сервер, а не двойным кликом по файлу.');
+    } else if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) {
+      showLoadError('Браузер слишком старый для этой игры. Обновите его или откройте игру в другом.');
+    } else {
+      setTimeout(function () {
+        if (document.getElementById('play-button').textContent !== 'Загрузка…') return;
+        var box = document.getElementById('load-error');
+        box.textContent = 'Загрузка идёт дольше обычного: медленный интернет. Подождите или обновите страницу.';
+        box.hidden = false;
+      }, 10000);
+    }
+  </script>
+  <script type="module" src="js/main.js"
+    onerror="if (location.protocol !== 'file:') showLoadError('Не удалось загрузить файлы игры. Проверьте интернет и обновите страницу.')"></script>
+</body>
+</html>

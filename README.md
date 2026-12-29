@@ -10,7 +10,7 @@
 ## Запуск у себя
 
 ```
-python3 -m http.server 8000
+python3 -m http.server 8000 --bind localhost
 ```
 
 Затем откройте http://localhost:8000. Сборка не нужна, Three.js 0.180.0 лежит в папке `lib`. При выкладке новой версии увеличьте число `?v=` в `index.html`.

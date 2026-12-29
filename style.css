@@ -244,6 +244,19 @@ h2 { margin-bottom: 28px; }
 #damage-left { left: 0; background: linear-gradient(to right, var(--red), transparent); }
 #damage-right { right: 0; background: linear-gradient(to left, var(--red), transparent); }
 
+/* Радар в свободном углу, сквозь него видно арену. */
+#radar {
+  position: absolute;
+  right: 24px;
+  top: 24px;
+  width: 112px;
+  height: 112px;
+  border: 1px solid rgba(233, 228, 214, 0.3);
+  border-radius: 50%;
+  background: rgba(11, 16, 22, 0.55);
+  opacity: 0.9;
+}
+
 #health-box, #status, #wave-note {
   position: absolute;
   text-shadow: 0 0 4px #000, 0 1px 2px #000;
@@ -370,6 +383,7 @@ h2 { margin-bottom: 28px; }
   #ammo-count, #health { font-size: 36px; }
   .ammo-total { font-size: 16px; }
   #ammo-note { font-size: 14px; }
+  #radar { right: 12px; top: 12px; width: 76px; height: 76px; }
 }
 
 /* ---------- Телефон и планшет ---------- */
@@ -474,6 +488,7 @@ h2 { margin-bottom: 28px; }
 /* Низ экрана занят пальцами, поэтому показатели переезжают наверх. */
 .touch #status { left: 20px; top: 14px; }
 .touch #health-box { left: 20px; top: 52px; bottom: auto; display: flex; align-items: baseline; gap: 8px; }
+.touch #radar { left: 20px; right: auto; top: 96px; width: 76px; height: 76px; }
 .touch #ammo { right: 80px; top: 14px; bottom: auto; }
 .touch #health, .touch #ammo-count { font-size: 34px; }
 .touch #weapons { bottom: 6px; gap: 4px; }
@@ -487,6 +502,7 @@ h2 { margin-bottom: 28px; }
 
 @media (orientation: portrait) {
   .touch #touch-stick { top: calc(100% - 170px); }
+  .touch #radar { top: 136px; }
   .touch #touch-fire { bottom: 110px; }
   .touch #touch-jump { bottom: 90px; }
   .touch #touch-reload { bottom: 168px; }

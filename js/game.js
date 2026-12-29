@@ -49,7 +49,6 @@ export function createGame({ player, weapon, robots, screen, sounds, onGameOver 
       gap: Math.max(FIRST_ATTACK_GAP - ATTACK_GAP_STEP * (number - 1), MIN_ATTACK_GAP),
       pause: Math.max(1 - PAUSE_STEP * (number - 1), MIN_PAUSE),
     });
-    sounds.play('waveStart');
     report();
   }
 

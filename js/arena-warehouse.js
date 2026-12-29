@@ -290,6 +290,7 @@ export function createWarehouse() {
     surfaces,
     update,
     spawn: new THREE.Vector3(4, 0, 12.5), // место появления игрока
+    echo: { time: 1.3, dull: 0.75, level: 0.5, slaps: [] }, // эхо выстрелов: гулкий зал
     size: { width: WIDTH, depth: DEPTH, height: HEIGHT },
   };
 }

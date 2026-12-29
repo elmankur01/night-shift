@@ -659,6 +659,7 @@ export function createFavela() {
     surfaces,
     update,
     spawn: new THREE.Vector3(2.5, 0, 13.5),
+    echo: { time: 0.5, dull: 0.6, level: 0.4, slaps: [0.07, 0.13, 0.22] }, // эхо выстрелов: отскоки от домов
     size: { width: WIDTH, depth: DEPTH, height: SKY_WALL },
   };
 }

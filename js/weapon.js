@@ -6,9 +6,9 @@ import { createWeaponModels } from './weapon-models.js';
 
 // Урон: у робота 3 единицы здоровья. interval и reload — в секундах, spread — в радианах.
 export const WEAPONS = [
-  { id: 'rifle', name: 'Автомат', damage: 1, interval: 1 / 8, magazine: 30, reload: 1.5, kick: 1, flash: 1, sound: 'shot' },
-  { id: 'shotgun', name: 'Дробовик', damage: 0.6, pellets: 9, spread: 0.045, interval: 0.85, magazine: 6, reload: 2.2, kick: 3, flash: 1.6, sound: 'shotgunShot' },
-  { id: 'sniper', name: 'Винтовка', damage: 3, interval: 1.2, magazine: 5, reload: 2.4, kick: 3.5, flash: 1.4, zoom: 4, sound: 'sniperShot' },
+  { id: 'rifle', name: 'Автомат', damage: 1, interval: 1 / 8, magazine: 30, reload: 1.5, kick: 1, flash: 1, sound: 'shot', reloadSound: 'reloadRifle' },
+  { id: 'shotgun', name: 'Дробовик', damage: 0.6, pellets: 9, spread: 0.045, interval: 0.85, magazine: 6, reload: 2.2, kick: 3, flash: 1.6, sound: 'shotgunShot', reloadSound: 'reloadShotgun' },
+  { id: 'sniper', name: 'Винтовка', damage: 3, interval: 1.2, magazine: 5, reload: 2.4, kick: 3.5, flash: 1.4, zoom: 4, sound: 'sniperShot', reloadSound: 'reloadSniper' },
   { id: 'knife', name: 'Нож', damage: 3, interval: 0.55, reach: 2.2, sound: 'knifeSwing' },
 ];
 
@@ -69,6 +69,7 @@ export function createWeapon({ scene, camera, canvas, player, robots, sounds, on
   const states = WEAPONS.map((type) => ({ type, ammo: type.magazine ?? 0, cooldown: 0 }));
   let current = states[0];
   let reloadLeft = 0;
+  let stopReloadSound = () => {};
   let drawLeft = 0;
   let swingLeft = 0;
   let triggerHeld = false;
@@ -126,7 +127,8 @@ export function createWeapon({ scene, camera, canvas, player, robots, sounds, on
   function select(state) {
     if (state === current) return;
     current = state;
-    reloadLeft = 0; // незаконченная перезарядка пропадает
+    reloadLeft = 0; // незаконченная перезарядка пропадает, вместе со звуком
+    stopReloadSound();
     drawLeft = DRAW_TIME;
     swingLeft = flashLeft = recoil = clickLeft = 0;
     setZoom(false);
@@ -138,7 +140,7 @@ export function createWeapon({ scene, camera, canvas, player, robots, sounds, on
     const { magazine, reload } = current.type;
     if (!magazine || reloadLeft > 0 || drawLeft > 0 || current.ammo === magazine) return;
     reloadLeft = reload;
-    sounds.play('reloadStart');
+    stopReloadSound = sounds.play(current.type.reloadSound);
     report();
   }
 
@@ -169,7 +171,6 @@ export function createWeapon({ scene, camera, canvas, player, robots, sounds, on
       if (reloadLeft <= 0) {
         reloadLeft = 0;
         current.ammo = current.type.magazine;
-        sounds.play('reloadEnd');
         report();
       }
     }
@@ -304,6 +305,7 @@ export function createWeapon({ scene, camera, canvas, player, robots, sounds, on
     }
     current = states[0];
     reloadLeft = drawLeft = swingLeft = flashLeft = recoil = 0;
+    stopReloadSound();
     releaseTrigger();
     for (const mark of marks) scene.remove(mark);
     marks.length = 0;

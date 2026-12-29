@@ -7,6 +7,7 @@ import { createScreen } from './screen.js';
 import { createSounds } from './sounds.js';
 import { createGame } from './game.js';
 import { createRobots } from './robots.js';
+import { createRadar } from './radar.js';
 import { createQuality } from './quality.js';
 import { createTouchControls } from './touch.js';
 import { createWeapon } from './weapon.js';
@@ -66,6 +67,8 @@ const game = createGame({
   },
 });
 
+const radar = createRadar({ player, robots });
+
 // ---------- Арены ----------
 
 const ARENAS = {
@@ -95,6 +98,7 @@ function prepareArena() {
   player.setArena(arena);
   robots.setArena(arena);
   weapon.setArena(arena);
+  sounds.setArena(arena);
 }
 
 function openMenu() {
@@ -286,6 +290,7 @@ function frame(now) {
     // После игрока: стреляем туда, куда камера смотрит в этом кадре. Погибший не стреляет.
     if (state === 'playing') weapon.update(dt);
     game.update(dt);
+    radar.update();
   } // на паузе ничего не обновляем, только рисуем кадр
   quality.update(elapsed);
   renderer.render(scene, camera);

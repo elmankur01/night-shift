@@ -126,11 +126,15 @@ export function createGame({ player, weapon, robots, screen, sounds, onGameOver 
   function finish() {
     over = true;
     sounds.play('gameOver');
+    screen.showResult({ score, wave, ...updateRecord() });
+    onGameOver();
+  }
+
+  function updateRecord() {
     const previous = readRecord(recordKey);
     const isRecord = score > previous;
     if (isRecord) saveRecord(recordKey, score);
-    screen.showResult({ score, wave, record: Math.max(score, previous), isRecord });
-    onGameOver();
+    return { record: Math.max(score, previous), isRecord };
   }
 
   return {
@@ -138,6 +142,7 @@ export function createGame({ player, weapon, robots, screen, sounds, onGameOver 
     update,
     robotDestroyed,
     playerHit,
+    updateRecord,
     // Рекорд свой у каждой арены и каждого числа роботов: иначе их нечестно сравнивать.
     setup({ record, robotCount }) {
       waveSize = Math.min(Math.max(Math.round(robotCount) || 1, 1), MAX_ROBOTS);

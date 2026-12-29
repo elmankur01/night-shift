@@ -103,6 +103,8 @@ function prepareArena() {
 }
 
 function openMenu() {
+  if (state === 'paused') game.updateRecord(); // вышли посреди игры: набранное не пропадает
+  screen.setLockError(false);
   state = 'menu';
   prepareArena(); // убирает роботов, следы и оружие
   screen.showMenu();

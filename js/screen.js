@@ -42,6 +42,9 @@ export function createScreen({ onPlay, onResume, onRestart, onMenu, onArena }) {
     if (performance.now() - overShownAt > RESTART_GUARD_MS) onMenu();
   });
 
+  const pauseMenuButton = byId('pause-menu-button');
+  onPress(pauseMenuButton, onMenu);
+
   const arenaInputs = [...document.querySelectorAll('input[name="arena"]')];
   for (const input of arenaInputs) input.addEventListener('change', () => onArena(input.value));
 
@@ -113,6 +116,7 @@ export function createScreen({ onPlay, onResume, onRestart, onMenu, onArena }) {
     resumeButton.disabled = waiting;
     restartButton.disabled = waiting;
     menuButton.disabled = waiting;
+    pauseMenuButton.disabled = waiting;
     robotInput.disabled = waiting;
     for (const input of arenaInputs) input.disabled = waiting; // арену не меняем посреди запуска
   }
@@ -128,6 +132,7 @@ export function createScreen({ onPlay, onResume, onRestart, onMenu, onArena }) {
     selectedArena: () => arenaInputs.find((input) => input.checked).value,
     robotCount: () => Number(robotInput.value),
     showMenu() {
+      pause.hidden = true;
       over.hidden = true;
       hud.hidden = true;
       start.hidden = false;

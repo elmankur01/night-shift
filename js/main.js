@@ -63,6 +63,7 @@ const game = createGame({
   onGameOver() {
     state = 'over';
     releaseControls();
+    weapon.silence();
     if (document.pointerLockElement) document.exitPointerLock();
   },
 });
@@ -145,6 +146,7 @@ function releaseControls() {
 }
 
 function requestControl() {
+  screen.setLockError(false);
   setTouchMode(!canLock || lastPointer === 'touch' || lastPointer === 'pen');
   if (!touchMode) {
     requestMouse();
@@ -167,7 +169,6 @@ let retryTimer = 0;
 
 function requestMouse() {
   sounds.unlock(); // звук браузер разрешает включить только по щелчку
-  screen.setLockError(false);
   screen.setWaiting(true);
   lockDeadline = performance.now() + LOCK_TIMEOUT_MS;
   tryLock();
@@ -195,6 +196,7 @@ function retryLock() {
 }
 
 function cancelRequest() {
+  if (!lockDeadline) return;
   lockDeadline = 0;
   clearTimeout(retryTimer);
   screen.setWaiting(false);

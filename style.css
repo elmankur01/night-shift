@@ -78,7 +78,7 @@ h1, h2 {
 #arenas span {
   display: block;
   padding: 10px 12px;
-  border: 2px solid var(--line);
+  border: 2px solid rgba(233, 228, 214, 0.45);
   border-radius: 4px;
   font-weight: 700;
   text-align: center;
@@ -111,7 +111,7 @@ h1, h2 {
   height: 32px;
   margin: 2px 0 0;
   border-radius: 4px;
-  background: linear-gradient(to right, var(--hazard) var(--fill), #3a4047 var(--fill)) center / 100% 6px no-repeat;
+  background: linear-gradient(to right, var(--hazard) var(--fill), #6b7278 var(--fill)) center / 100% 6px no-repeat;
   cursor: pointer;
 }
 #robot-count::-webkit-slider-thumb {
@@ -181,7 +181,7 @@ button.secondary {
 button.secondary:hover, button.secondary:active { border-color: var(--muted); background: transparent; }
 button:disabled { background: #3a4047; color: #c3c8ca; cursor: default; transform: none; }
 
-h2 { margin-bottom: 28px; }
+h2 { margin-bottom: 28px; outline: none; }
 
 #load-error, .lock-error { margin: 16px 0 0; color: #ff9d7a; }
 
@@ -368,7 +368,7 @@ h2 { margin-bottom: 28px; }
 
 /* В узком окне от списка оружия остаются цифры и название того, что в руках. */
 @media (max-width: 860px) {
-  #weapons { gap: 8px; bottom: 100px; }
+  #weapons { gap: 8px; bottom: 118px; }
   #weapons li:not(.current) { font-size: 0; gap: 0; }
 }
 
@@ -376,7 +376,7 @@ h2 { margin-bottom: 28px; }
 @media (max-height: 300px), (max-width: 400px) {
   #status { left: 12px; top: 8px; gap: 16px; font-size: 14px; }
   #status span { font-size: 20px; }
-  #weapons { bottom: 64px; font-size: 14px; }
+  #weapons { bottom: 72px; font-size: 14px; }
   #wave-note { top: 40px; font-size: 18px; }
   #health-box { left: 12px; bottom: 8px; font-size: 14px; }
   #ammo { right: 12px; bottom: 8px; }
@@ -489,7 +489,7 @@ h2 { margin-bottom: 28px; }
 .touch #status { left: 20px; top: 14px; }
 .touch #health-box { left: 20px; top: 52px; bottom: auto; display: flex; align-items: baseline; gap: 8px; }
 .touch #radar { left: 20px; right: auto; top: 96px; width: 76px; height: 76px; }
-.touch #ammo { right: 80px; top: 14px; bottom: auto; }
+.touch #ammo { right: 80px; top: 14px; bottom: auto; display: flex; flex-direction: column-reverse; } /* надпись под числом */
 .touch #health, .touch #ammo-count { font-size: 34px; }
 .touch #weapons { bottom: 6px; gap: 4px; }
 .touch #weapons li, .touch #weapons li:not(.current) {
@@ -503,6 +503,7 @@ h2 { margin-bottom: 28px; }
 @media (orientation: portrait) {
   .touch #touch-stick { top: calc(100% - 170px); }
   .touch #radar { top: 136px; }
+  .touch #wave-note { top: 222px; } /* ниже показателей и радара */
   .touch #touch-fire { bottom: 110px; }
   .touch #touch-jump { bottom: 90px; }
   .touch #touch-reload { bottom: 168px; }
@@ -512,4 +513,17 @@ h2 { margin-bottom: 28px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media (max-height: 340px) {
+  .touch #radar { top: 92px; width: 60px; height: 60px; }
+  .touch #wave-note { top: 82px; font-size: 20px; }
+}
+
+/* Самые узкие телефоны: показатели в два ряда, чтобы не задевали патроны */
+@media (max-width: 350px) {
+  .touch #status { gap: 14px; }
+  .touch #status #score-gain { position: absolute; top: 100%; right: 0; font-size: 16px; }
+  .touch #health-box { top: 68px; }
+  .touch #rotate-hint { top: 112px; font-size: 13px; }
 }

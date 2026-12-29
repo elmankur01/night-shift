@@ -268,10 +268,7 @@ export function createSounds({ camera }) {
       click(c, { from: 3600, volume: 0.2, delay: 0.055 }); // затвор
     },
     shotgunShot(c) {
-      if (record(c, 'shotgunShot', { volume: LEVEL.shotgunShot, send: 0.5 })) {
-        rack(c, 0.38);
-        return;
-      }
+      if (record(c, 'shotgunShot', { volume: LEVEL.shotgunShot, send: 0.5 })) return;
       gun(c, {
         crack: { from: 1700, time: 0.09, volume: 2 },
         body: { from: 5000, to: 200, time: 0.36, volume: 1.4 },
@@ -279,14 +276,17 @@ export function createSounds({ camera }) {
         drive: 1.3,
         send: 0.7,
       });
+    },
+    // Цевьё и затвор после выстрела — отдельно: их обрывает смена оружия, а сам выстрел дозвучит
+    pump(c) {
       rack(c, 0.38);
     },
+    bolt(c) {
+      boltOpen(c, 0.6);
+      boltClose(c, 0.88);
+    },
     sniperShot(c) {
-      if (record(c, 'sniperShot', { volume: LEVEL.sniperShot, send: 0.6 })) {
-        boltOpen(c, 0.6);
-        boltClose(c, 0.88);
-        return;
-      }
+      if (record(c, 'sniperShot', { volume: LEVEL.sniperShot, send: 0.6 })) return;
       gun(c, {
         crack: { from: 2600, time: 0.1, volume: 2.3 },
         body: { from: 8000, to: 260, time: 0.38, volume: 1.2 },
@@ -294,8 +294,6 @@ export function createSounds({ camera }) {
         drive: 1.2,
         send: 1, // раскат после выстрела
       });
-      boltOpen(c, 0.6);
-      boltClose(c, 0.88);
     },
     knifeSwing(c) {
       noise(c, { filter: 'bandpass', from: 500, to: 1500, time: 0.17, volume: 0.45, attack: 0.07 });

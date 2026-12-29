@@ -20,16 +20,25 @@ export function createScreen({ onPlay, onResume, onRestart, onMenu, onArena }) {
   let overShownAt = 0;
   const lockErrors = document.querySelectorAll('.lock-error');
 
-  playButton.addEventListener('click', onPlay);
-  resumeButton.addEventListener('click', onResume);
+  // Пока другой палец лежит на экране, браузер не присылает click: ловим и поднятый второй палец.
+  function onPress(button, action) {
+    button.addEventListener('click', action);
+    button.addEventListener('pointerup', (event) => {
+      if (event.pointerType !== 'touch' || event.isPrimary || button.disabled) return;
+      if (button.contains(document.elementFromPoint(event.clientX, event.clientY))) action();
+    });
+  }
+
+  onPress(playButton, onPlay);
+  onPress(resumeButton, onResume);
   let touch = false; // управление касаниями
 
-  restartButton.addEventListener('click', () => {
+  onPress(restartButton, () => {
     if (performance.now() - overShownAt > RESTART_GUARD_MS) onRestart();
   });
 
   const menuButton = byId('menu-button');
-  menuButton.addEventListener('click', () => {
+  onPress(menuButton, () => {
     if (performance.now() - overShownAt > RESTART_GUARD_MS) onMenu();
   });
 
@@ -88,6 +97,17 @@ export function createScreen({ onPlay, onResume, onRestart, onMenu, onArena }) {
     }
   }
 
+  let ammoState = null;
+
+  function drawAmmoNote() {
+    if (!ammoState) return;
+    const { ammo, reloading } = ammoState;
+    ammoNote.textContent = reloading ? 'Перезарядка…' : ammo === 0 ? (touch ? 'Перезарядите' : 'Нажмите R') : '';
+  }
+
+  // Фокус на заголовок, а не на кнопку: иначе зажатый пробел сразу нажал бы её.
+  const focusTitle = (section) => section.querySelector('h2').focus({ preventScroll: true });
+
   function setWaiting(waiting) {
     playButton.disabled = waiting;
     resumeButton.disabled = waiting;
@@ -126,7 +146,8 @@ export function createScreen({ onPlay, onResume, onRestart, onMenu, onArena }) {
       ammoCount.textContent = ammo;
       ammoSize.textContent = size;
       hud.classList.toggle('empty', ammo === 0 && !reloading);
-      ammoNote.textContent = reloading ? 'Перезарядка…' : ammo === 0 ? (touch ? 'Перезарядите' : 'Нажмите R') : '';
+      ammoState = { ammo, reloading };
+      drawAmmoNote();
     },
     setZoom(zoomed) {
       byId('scope').hidden = !zoomed;
@@ -156,14 +177,16 @@ export function createScreen({ onPlay, onResume, onRestart, onMenu, onArena }) {
       overShownAt = performance.now();
       hud.hidden = true;
       over.hidden = false;
+      focusTitle(over);
     },
-    // Кнопка не получает фокус сама: иначе зажатый пробел сразу нажал бы её.
     showPause() {
       pause.hidden = false;
+      focusTitle(pause);
     },
     setTouch(on) {
       touch = on;
       document.body.classList.toggle('touch', on);
+      drawAmmoNote();
     },
     // Нет ни захвата мыши, ни сенсорного экрана: играть нечем.
     needComputer() {

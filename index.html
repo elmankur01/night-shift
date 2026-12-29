@@ -6,17 +6,35 @@
   <meta name="theme-color" content="#0b1016">
   <title>Ночная смена</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=5">
+  <!-- ?v= меняется при каждой выкладке: браузер не смешает старые файлы с новыми. -->
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"
+        "three": "./lib/three.module.js",
+        "./js/arena-favela.js": "./js/arena-favela.js?v=5",
+        "./js/arena-kit.js": "./js/arena-kit.js?v=5",
+        "./js/arena-warehouse.js": "./js/arena-warehouse.js?v=5",
+        "./js/game.js": "./js/game.js?v=5",
+        "./js/model-kit.js": "./js/model-kit.js?v=5",
+        "./js/navigation.js": "./js/navigation.js?v=5",
+        "./js/player.js": "./js/player.js?v=5",
+        "./js/quality.js": "./js/quality.js?v=5",
+        "./js/radar.js": "./js/radar.js?v=5",
+        "./js/robot-model.js": "./js/robot-model.js?v=5",
+        "./js/robots.js": "./js/robots.js?v=5",
+        "./js/screen.js": "./js/screen.js?v=5",
+        "./js/sounds.js": "./js/sounds.js?v=5",
+        "./js/sparks.js": "./js/sparks.js?v=5",
+        "./js/touch.js": "./js/touch.js?v=5",
+        "./js/weapon-models.js": "./js/weapon-models.js?v=5",
+        "./js/weapon.js": "./js/weapon.js?v=5"
       }
     }
   </script>
   <!-- Three.js состоит из двух файлов: просим оба сразу, иначе второй ждёт первого. -->
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js">
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.js">
+  <link rel="modulepreload" href="./lib/three.module.js">
+  <link rel="modulepreload" href="./lib/three.core.js">
 </head>
 <body>
   <canvas id="scene" aria-label="Арена игры"></canvas>
@@ -97,13 +115,13 @@
   </div>
 
   <section id="pause-screen" aria-label="Пауза" hidden>
-    <h2>Пауза</h2>
+    <h2 tabindex="-1">Пауза</h2>
     <button id="resume-button" type="button">Продолжить</button>
     <p class="lock-error" role="alert" hidden>Браузер не дал захватить мышь. Щёлкните по кнопке ещё раз.</p>
   </section>
 
   <section id="over-screen" aria-label="Игра окончена" hidden>
-    <h2>Смена окончена</h2>
+    <h2 tabindex="-1">Смена окончена</h2>
     <p id="new-record" hidden>Новый рекорд!</p>
     <dl>
       <div><dt>Счёт</dt><dd id="final-score"></dd></div>
@@ -116,13 +134,18 @@
   </section>
 
   <script>
-    // Обычный скрипт: сработает, даже если модули или CDN не загрузились.
+    // Обычный скрипт: сработает, даже если модули не загрузились.
     function showLoadError(text) {
       const box = document.getElementById('load-error');
       box.textContent = text;
       box.hidden = false;
       document.getElementById('play-button').textContent = 'Не загрузилось';
     }
+    // Файлы загрузились, но игра упала при запуске
+    window.addEventListener('error', function () {
+      if (document.getElementById('play-button').textContent !== 'Загрузка…') return;
+      showLoadError('Игра не запустилась. Обновите страницу, а если не поможет — откройте её через несколько минут.');
+    });
     if (location.protocol === 'file:') {
       showLoadError('Игру нужно открывать через локальный сервер, а не двойным кликом по файлу.');
     } else if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) {
@@ -136,7 +159,7 @@
       }, 10000);
     }
   </script>
-  <script type="module" src="js/main.js"
+  <script type="module" src="js/main.js?v=5"
     onerror="if (location.protocol !== 'file:') showLoadError('Не удалось загрузить файлы игры. Проверьте интернет и обновите страницу.')"></script>
 </body>
 </html>

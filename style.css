@@ -405,6 +405,21 @@ h2 { margin-bottom: 28px; outline: none; }
 .touch #arenas span { display: grid; place-items: center; min-height: 48px; height: 100%; }
 .touch #robot-count { height: 44px; }
 
+/* Установка на главный экран: тихая кнопка, чтобы не спорила с «Играть». */
+#install { position: relative; margin-top: 12px; text-align: center; }
+#install-button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+#install-help { margin: 0; color: var(--muted); }
+
 /* Телефон боком: выбор слева, подсказки и кнопка справа, прокручивать не нужно. */
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
   .touch #start-screen {
@@ -426,6 +441,7 @@ h2 { margin-bottom: 28px; outline: none; }
   .touch .controls div { gap: 12px; padding: 9px 0; font-size: 15px; line-height: 1.3; }
   .touch #play-button { position: static; grid-column: 2; grid-row: 4; align-self: end; box-shadow: none; }
   .touch #load-error, .touch #start-screen .lock-error { grid-column: 1 / -1; margin-top: 8px; }
+  .touch #install { grid-column: 1 / -1; margin-top: 0; }
 }
 
 #hud, #touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }

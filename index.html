@@ -5,30 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1016">
   <title>Ночная смена</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <!-- Установка на главный экран: Android читает manifest, iPhone — ещё и эти строки. -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Ночная смена">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="stylesheet" href="style.css?v=6">
   <!-- ?v= меняется при каждой выкладке: браузер не смешает старые файлы с новыми. -->
   <script type="importmap">
     {
       "imports": {
         "three": "./lib/three.module.js",
-        "./js/arena-favela.js": "./js/arena-favela.js?v=5",
-        "./js/arena-kit.js": "./js/arena-kit.js?v=5",
-        "./js/arena-warehouse.js": "./js/arena-warehouse.js?v=5",
-        "./js/game.js": "./js/game.js?v=5",
-        "./js/model-kit.js": "./js/model-kit.js?v=5",
-        "./js/navigation.js": "./js/navigation.js?v=5",
-        "./js/player.js": "./js/player.js?v=5",
-        "./js/quality.js": "./js/quality.js?v=5",
-        "./js/radar.js": "./js/radar.js?v=5",
-        "./js/robot-model.js": "./js/robot-model.js?v=5",
-        "./js/robots.js": "./js/robots.js?v=5",
-        "./js/screen.js": "./js/screen.js?v=5",
-        "./js/sounds.js": "./js/sounds.js?v=5",
-        "./js/sparks.js": "./js/sparks.js?v=5",
-        "./js/touch.js": "./js/touch.js?v=5",
-        "./js/weapon-models.js": "./js/weapon-models.js?v=5",
-        "./js/weapon.js": "./js/weapon.js?v=5"
+        "./js/arena-favela.js": "./js/arena-favela.js?v=6",
+        "./js/arena-kit.js": "./js/arena-kit.js?v=6",
+        "./js/arena-warehouse.js": "./js/arena-warehouse.js?v=6",
+        "./js/game.js": "./js/game.js?v=6",
+        "./js/model-kit.js": "./js/model-kit.js?v=6",
+        "./js/navigation.js": "./js/navigation.js?v=6",
+        "./js/player.js": "./js/player.js?v=6",
+        "./js/quality.js": "./js/quality.js?v=6",
+        "./js/radar.js": "./js/radar.js?v=6",
+        "./js/robot-model.js": "./js/robot-model.js?v=6",
+        "./js/robots.js": "./js/robots.js?v=6",
+        "./js/screen.js": "./js/screen.js?v=6",
+        "./js/sounds.js": "./js/sounds.js?v=6",
+        "./js/sparks.js": "./js/sparks.js?v=6",
+        "./js/touch.js": "./js/touch.js?v=6",
+        "./js/weapon-models.js": "./js/weapon-models.js?v=6",
+        "./js/weapon.js": "./js/weapon.js?v=6"
       }
     }
   </script>
@@ -77,6 +83,10 @@
     <button id="play-button" type="button" disabled>Загрузка…</button>
     <p id="load-error" role="alert" hidden></p>
     <p class="lock-error" role="alert" hidden>Браузер не дал захватить мышь. Щёлкните по кнопке ещё раз.</p>
+    <div id="install" hidden>
+      <button id="install-button" type="button">Установить игру на устройство</button>
+      <p id="install-help" hidden>Нажмите в браузере «Поделиться», затем «На экран „Домой“» и «Добавить».</p>
+    </div>
   </main>
 
   <div id="hud" hidden>
@@ -159,7 +169,8 @@
       }, 10000);
     }
   </script>
-  <script type="module" src="js/main.js?v=5"
+  <script src="js/install.js?v=6"></script>
+  <script type="module" src="js/main.js?v=6"
     onerror="if (location.protocol !== 'file:') showLoadError('Не удалось загрузить файлы игры. Проверьте интернет и обновите страницу.')"></script>
 </body>
 </html>
